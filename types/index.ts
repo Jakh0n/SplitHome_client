@@ -8,7 +8,10 @@ export interface User {
 export interface Home {
   _id: string;
   name: string;
-  ownerId: {
+  description?: string;
+  currency: string;
+  inviteCode: string;
+  createdBy: {
     _id: string;
     name: string;
     email: string;
@@ -19,9 +22,9 @@ export interface Home {
       name: string;
       email: string;
     };
+    role: 'admin' | 'member';
     joinedAt: string;
   }>;
-  inviteToken: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -63,4 +66,3 @@ export interface AuthResponse {
   token: string;
   user: User;
 }
-

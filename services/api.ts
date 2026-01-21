@@ -37,7 +37,12 @@ class ApiClient {
     }
   }
 
-  async login(email: string, name: string, provider: 'google' | 'email', image?: string): Promise<AuthResponse> {
+  async login(
+    email: string,
+    name: string,
+    provider: 'google' | 'email',
+    image?: string
+  ): Promise<AuthResponse> {
     const response = await this.client.post<AuthResponse>('/auth/login', {
       email,
       name,
@@ -60,26 +65,73 @@ class ApiClient {
     return response.data;
   }
 
-  async createHome(name: string): Promise<Home> {
-    const response = await this.client.post<Home>('/homes', { name });
+  async createHome(
+    name: string,
+    description?: string,
+    currency: string = 'USD'
+  ): Promise<Home> {
+    const response = await this.client.post<Home>('/homes', {
+      name,
+      description,
+      currency,
+    });
     return response.data;
   }
 
-  async joinHome(token: string): Promise<Home> {
-    const response = await this.client.post<Home>('/homes/join', { token });
+  async joinHome(inviteCode: string): Promise<Home> {
+    const response = await this.client.post<Home>('/homes/join', {
+      inviteCode,
+    });
+    return response.data;
+  }
+
+  async updateHome(
+    homeId: string,
+    updates: {
+      name?: string;
+      description?: string;
+      currency?: string;
+    }
+  ): Promise<Home> {
+    const response = await this.client.patch<Home>(`/homes/${homeId}`, updates);
+    return response.data;
+  }
+
+  async deleteHome(homeId: string): Promise<void> {
+    await this.client.delete(`/homes/${homeId}`);
+  }
+
+  async regenerateInviteCode(homeId: string): Promise<Home> {
+    const response = await this.client.post<Home>(`/homes/${homeId}/invite`);
+    return response.data;
+  }
+
+  async removeMember(homeId: string, userId: string): Promise<Home> {
+    const response = await this.client.delete<Home>(
+      `/homes/${homeId}/members/${userId}`
+    );
     return response.data;
   }
 
   async getExpenses(homeId: string): Promise<Expense[]> {
-    const response = await this.client.get<Expense[]>(`/homes/${homeId}/expenses`);
+    const response = await this.client.get<Expense[]>(
+      `/homes/${homeId}/expenses`
+    );
     return response.data;
   }
 
-  async createExpense(homeId: string, amount: number, description: string): Promise<Expense> {
-    const response = await this.client.post<Expense>(`/homes/${homeId}/expenses`, {
-      amount,
-      description,
-    });
+  async createExpense(
+    homeId: string,
+    amount: number,
+    description: string
+  ): Promise<Expense> {
+    const response = await this.client.post<Expense>(
+      `/homes/${homeId}/expenses`,
+      {
+        amount,
+        description,
+      }
+    );
     return response.data;
   }
 
@@ -90,4 +142,3 @@ class ApiClient {
 }
 
 export const apiClient = new ApiClient();
-
